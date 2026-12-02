@@ -1,0 +1,98 @@
+California Test Score Data
+============================================================
+Number of school districts: 420
+
+Descriptive Statistics:
+              STR   TestScore
+count  420.000000  420.000000
+mean    19.461930  660.350287
+std      3.236221   19.231618
+min     14.055677  610.933158
+25%     16.678567  646.741342
+50%     19.628895  659.605508
+75%     22.263716  673.390940
+max     24.895557  707.438005
+
+Observations clipped at 720: 0; at 600: 0
+
+============================================================
+PART A: Exploratory Data Analysis
+============================================================
+Correlation(STR, TestScore) = -0.369
+              Mean   Median  Std. dev.
+STR         19.462   19.629      3.236
+TestScore  660.350  659.606     19.232
+
+============================================================
+PART B: Manual OLS Calculation in Python
+============================================================
+X_bar = 19.4619, Y_bar = 660.3503
+beta_0_hat = 703.0622
+beta_1_hat = -2.1946
+TestScore_hat = 703.06 + (-2.19) * STR
+
+============================================================
+PART C: OLS Regression Using statsmodels
+============================================================
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:              TestScore   R-squared:                       0.136
+Model:                            OLS   Adj. R-squared:                  0.134
+Method:                 Least Squares   F-statistic:                     66.01
+Date:                Tue, 01 Dec 2026   Prob (F-statistic):           5.11e-15
+Time:                        19:40:11   Log-Likelihood:                -1806.4
+No. Observations:                 420   AIC:                             3617.
+Df Residuals:                     418   BIC:                             3625.
+Df Model:                           1                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+const        703.0622      5.329    131.932      0.000     692.587     713.537
+STR           -2.1946      0.270     -8.125      0.000      -2.726      -1.664
+==============================================================================
+Omnibus:                        0.778   Durbin-Watson:                   1.963
+Prob(Omnibus):                  0.678   Jarque-Bera (JB):                0.872
+Skew:                           0.094   Prob(JB):                        0.647
+Kurtosis:                       2.881   Cond. No.                         121.
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+Intercept beta_0_hat = 703.0622
+Slope beta_1_hat     = -2.1946
+SE(beta_1_hat)       = 0.2701
+t-statistic          = -8.1248
+p-value              = 5.11e-15
+95% CI for beta_1    = [-2.7256, -1.6637]
+R-squared            = 0.1364
+Match with manual OLS: |diff b0| = 0.00e+00, |diff b1| = 4.44e-15
+HC1 robust SE(beta_1) = 0.2589
+
+============================================================
+PART D: Model Fit - RMSE and SER
+============================================================
+RMSE = 17.8508
+SER  = 17.8935
+SER / RMSE = sqrt(n/(n-2)) = 1.00239
+Std. dev. of TestScore (for comparison) = 19.2316
+
+============================================================
+PART E: Interpretation
+============================================================
+Predicted change when STR falls from 22 to 20: 4.389 points (95% CI 3.33 to 5.45)
+As a share of the test-score SD: 0.228
+
+============================================================
+PART F: Regression Visualization
+============================================================
+
+============================================================
+PART G: Residual Analysis
+============================================================
+Skewness = 0.094, excess kurtosis = -0.119
+Largest |residual| = 3.19 SER; residuals beyond 3 SER: 1
+Residual SD, low-fitted half = 17.53; high-fitted half = 18.25
+Breusch-Pagan LM = 0.016, p = 0.899
+p-value on STR^2 in a quadratic fit = 0.011
+Wrote results.json and macros.tex

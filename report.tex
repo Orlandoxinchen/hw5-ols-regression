@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{newtxtext,newtxmath}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false}
+\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=2pt}
+\input{macros.tex}
+\newcommand{\repo}{https://github.com/Orlandoxinchen/hw5-ols-regression}
+\newcommand{\ans}[1]{\par\noindent\textbf{#1)}\ }
+
+\title{\textbf{Homework 5}\\[2pt]\large Two-Sample Tests, Proportions, and Simple Linear Regression}
+\author{Xinchen Leng}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.8em}
+\begin{center}\small
+Code, executed notebook and figures: \url{\repo}
+\end{center}
+
+%=====================================================================================
+\section*{Part 1. Analytical Problems}
+
+\subsection*{1. Two-sample $t$-test (pooled)}
+Design A: $n_1=60$, $\bar x_1=42$, $s_1=10$. Design B: $n_2=60$, $\bar x_2=48$, $s_2=12$.
+
+\ans{a} Rule of thumb: the pooled test is reasonable if the larger standard deviation is less than
+twice the smaller (equivalently, the variance ratio is below about 4). Here $s_2/s_1=12/10=1.20<2$
+(variance ratio $1.44$), and the sample sizes are equal, so assuming equal variances is reasonable.
+
+\ans{b} With $\mu_A,\mu_B$ the mean engagement under each design,
+$H_0:\ \mu_B-\mu_A\le 0$ (equivalently $\mu_B=\mu_A$) against $H_1:\ \mu_B-\mu_A>0$.
+
+\ans{c}
+\[
+s_p=\sqrt{\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}}
+=\sqrt{\frac{59(100)+59(144)}{118}}=\sqrt{\frac{5900+8496}{118}}=\sqrt{122}=11.045 \text{ minutes.}
+\]
+
+\ans{d}
+\[
+SE=s_p\sqrt{\tfrac1{n_1}+\tfrac1{n_2}}=11.045\sqrt{\tfrac{2}{60}}=2.017,\qquad
+t=\frac{\bar x_2-\bar x_1}{SE}=\frac{48-42}{2.017}=2.975,\quad df=n_1+n_2-2=118.
+\]
+
+\ans{e} One-sided critical value $t_{0.05,118}=1.658$. Since $t=2.975>1.658$ (one-sided $p=0.0018$),
+reject $H_0$ at $\alpha=0.05$.
+
+\ans{f} Users shown Design B watched on average 6 more minutes than users shown Design A. A difference this
+large would be very unlikely ($p\approx0.002$) if the two designs produced the same mean engagement. The data
+support the claim that Design B increases engagement. If users were randomly assigned to designs, the
+difference can be attributed to the design itself.
+
+\subsection*{2. Welch's $t$-test (unequal variances)}
+High income: $n_1=25$, $\bar x_1=2.1\%$, $s_1=0.8\%$. Low income: $n_2=35$, $\bar x_2=5.2\%$, $s_2=2.4\%$.
+
+\ans{a} $s_2^2/s_1^2=5.76/0.64=9.0$. The larger standard deviation is three times the smaller (ratio
+$>2$, variance ratio $>4$), and the sample sizes differ. Equal variances are clearly not plausible, so I use
+Welch's $t$-test, which does not pool the variances.
+
+\ans{b} $H_0:\ \mu_1=\mu_2$ versus $H_1:\ \mu_1\ne\mu_2$ (mean GDP growth differs between the two groups).
+
+\ans{c}
+\begin{gather*}
+\frac{s_1^2}{n_1}=\frac{0.64}{25}=0.0256,\qquad \frac{s_2^2}{n_2}=\frac{5.76}{35}=0.16457,\\
+SE=\sqrt{0.0256+0.16457}=0.4361,\qquad t=\frac{\bar x_1-\bar x_2}{SE}=\frac{2.1-5.2}{0.4361}=-7.109.
+\end{gather*}
+
+\ans{d} Welch--Satterthwaite:
+\[
+df=\frac{(0.0256+0.16457)^2}{\dfrac{0.0256^2}{24}+\dfrac{0.16457^2}{34}}
+=\frac{0.036165}{0.0000273+0.0007966}=43.9 .
+\]
+
+\ans{e} With $df\approx 43.9$, the two-sided $p$-value is $2P(T_{43.9}>7.109)\approx 8\times10^{-9}$
+(critical value $t_{0.025,43.9}=2.016$). Since $p<0.05$ (and $|t|=7.11>2.016$), reject $H_0$.
+
+\ans{f} Low-income countries grew significantly faster, by about $3.1$ percentage points per year on
+average (95\% CI: $2.2$ to $4.0$ points). This is consistent with convergence, in which poorer
+economies grow faster as they catch up. The test compares averages only. Growth among low-income
+countries is also much more volatile ($s=2.4\%$ vs.\ $0.8\%$), and the test does not explain why the means differ.
+
+\subsection*{3. Comparing two proportions}
+A: $n_1=2000$, $x_1=160$, $\hat p_1=0.08$. B: $n_2=2000$, $x_2=200$, $\hat p_2=0.10$.
+
+\ans{a} $H_0:\ p_B-p_A\le 0$ (equivalently $p_B=p_A$) versus $H_1:\ p_B-p_A>0$.
+
+\ans{b} $\hat p=\dfrac{x_1+x_2}{n_1+n_2}=\dfrac{160+200}{4000}=0.09$.
+
+\ans{c} $SE=\sqrt{\hat p(1-\hat p)\left(\tfrac1{n_1}+\tfrac1{n_2}\right)}
+=\sqrt{0.09(0.91)(0.001)}=\sqrt{0.0000819}=0.00905$.
+
+\ans{d} $z=\dfrac{\hat p_2-\hat p_1}{SE}=\dfrac{0.10-0.08}{0.00905}=2.21$.
+
+\ans{e} One-tailed $p$-value $=P(Z>2.21)=0.0136$.
+
+\ans{f} Since $p=0.0136<0.05$ (equivalently $z=2.21>1.645$), reject $H_0$. Version B has a significantly higher
+conversion rate: 10\% vs.\ 8\%, a 2-point or 25\% relative increase. Recommendation: roll out Version B.
+Before doing so, check that the gain covers any implementation cost, and keep monitoring conversions
+after launch, because the lower end of the plausible effect is small.
+
+\subsection*{4. OLS estimation by hand}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$i$ & $X_i$ & $Y_i$ & $X_i-\bar X$ & $Y_i-\bar Y$ & $(X_i-\bar X)(Y_i-\bar Y)$ & $(X_i-\bar X)^2$\\
+\midrule
+1 & 2 & 65 & $-4$ & $-16.4$ & 65.6 & 16\\
+2 & 4 & 75 & $-2$ & $-6.4$ & 12.8 & 4\\
+3 & 6 & 82 & 0 & 0.6 & 0.0 & 0\\
+4 & 8 & 90 & 2 & 8.6 & 17.2 & 4\\
+5 & 10 & 95 & 4 & 13.6 & 54.4 & 16\\
+\midrule
+Sum & 30 & 407 & 0 & 0 & 150.0 & 40\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\ans{a} $\bar X=30/5=6$ hours; $\bar Y=407/5=81.4$ points.
+
+\ans{b} $\sum(X_i-\bar X)(Y_i-\bar Y)=150$; $\sum(X_i-\bar X)^2=40$.
+
+\ans{c} $\hat\beta_1=150/40=3.75$.
+
+\ans{d} $\hat\beta_0=\bar Y-\hat\beta_1\bar X=81.4-3.75(6)=58.9$. Estimated equation:
+$\widehat{\text{Score}}=58.9+3.75\,\text{Hours}$.
+
+\ans{e}
+\begin{itemize}[leftmargin=1.4em]
+\item $\hat\beta_1=3.75$: each additional hour of study is associated with an exam score 3.75 points higher on average. The
+relationship is positive. With five observations and no controls this is an association, not a causal effect.
+\item $\hat\beta_0=58.9$ is the predicted score for a student who studies zero hours. It is the point where the
+line meets the axis, but it is an extrapolation: no student in the data studied fewer than 2 hours.
+So it should not be read as a reliable prediction for non-studying students.
+\end{itemize}
+
+\ans{f} For Student 3 ($X=6$): $\hat Y=58.9+3.75(6)=81.4$; $\hat u=82-81.4=0.6$. The student scored
+0.6 points above the score predicted for 6 hours of study, so the line almost exactly fits this
+student. (Because $X=6=\bar X$, the prediction equals $\bar Y$.)
+
+%=====================================================================================
+\section*{Part 2. Coding Problem: California Test Scores}
+
+All code is in \texttt{hw5\_regression.py} and the executed notebook \texttt{hw5\_regression.ipynb}
+(see the repository link above). The data are generated exactly as in the assignment (seed 42, $n=420$). No test score fell
+outside $[600,720]$ (\rcliptop{} clipped at the top, \rclipbottom{} at the bottom), so the clipping step
+has no effect.
+
+\subsection*{Part A. Exploratory data analysis}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/A1_scatter.pdf}
+\caption{Test scores against the student--teacher ratio.}
+\end{figure}
+
+\textbf{A.1.} The cloud slopes downward: districts with more students per teacher tend to have lower
+test scores (correlation \rcorr). The relationship is moderate and noisy, with no visible curvature, so a
+straight line is a reasonable description.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/A2_histograms.pdf}
+\caption{Distributions of STR and test scores.}
+\end{figure}
+
+\textbf{A.2.} STR is roughly uniform between \rminstr{} and \rmaxstr{}, as simulated. Test scores are
+unimodal and roughly symmetric, from \rmints{} to \rmaxts.
+
+\textbf{A.3.}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Mean & Median & Standard deviation\\
+\midrule
+STR & \rmeanstr & \rmedstr & \rsdstr\\
+TestScore & \rmeants & \rmedts & \rsdts\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Part B. OLS formulas implemented by hand}
+$\bar X=\rXbar$, $\bar Y=\rYbar$,
+$\hat\beta_1=\sum(X_i-\bar X)(Y_i-\bar Y)/\sum(X_i-\bar X)^2=\rbone$,
+$\hat\beta_0=\bar Y-\hat\beta_1\bar X=\rbzero$.
+\[
+\widehat{\text{TestScore}}=\rbzero\;\rbone\times\text{STR}.
+\]
+
+\subsection*{Part C. OLS with statsmodels}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+Intercept $\hat\beta_0$ & \rbzero\\
+Slope $\hat\beta_1$ & \rbone\\
+SE$(\hat\beta_1)$ & \rsebone\\
+$t$-statistic & \rtbone\\
+$p$-value & \rpbone\\
+95\% CI for $\beta_1$ & $[\rcilo,\ \rcihi]$\\
+$R^2$ & \rrtwo\\
+\bottomrule
+\end{tabular}
+\end{table}
+\textbf{C.5.} The \texttt{statsmodels} coefficients match the manual formulas up to floating-point rounding
+(differences of order $10^{-15}$; the script checks this with \texttt{np.isclose}).
+
+\subsection*{Part D. Model fit}
+$\text{RMSE}=\sqrt{\tfrac1n\sum\hat u_i^2}=\rRMSE$ and
+$\text{SER}=\sqrt{\tfrac1{n-2}\sum\hat u_i^2}=\rSER$ test-score points.
+\begin{enumerate}[label=\alph*.,leftmargin=1.6em]
+\item A typical prediction error is about 18 points: actual district scores usually lie within roughly
+$\pm18$ points of the regression line, and about 95\% lie within $\pm36$. That is almost as large as the overall
+standard deviation of test scores (\rsdy), so STR alone predicts individual districts poorly.
+\item They differ only by the factor $\sqrt{n/(n-2)}=\sqrt{420/418}=\rratio$. With $n=420$, subtracting two
+degrees of freedom barely changes the divisor.
+\end{enumerate}
+
+\subsection*{Part E. Interpretation}
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{Slope.} One more student per teacher is associated with a predicted average test score
+\rbone{} points lower, i.e.\ about 2.2 points lower. (The true simulated slope is $-2.0$.)
+\item \textbf{Significance.} $t=\rtbone$ with $p=\rpbone<0.05$, and the 95\% CI $[\rcilo,\rcihi]$
+excludes 0. Reject $H_0:\beta_1=0$: the slope is statistically significant. The conclusion is unchanged with
+heteroskedasticity-robust (HC1) standard errors (SE $=\rsehcone$).
+\item \textbf{$R^2$.} $R^2=\rrtwo$: STR explains about \rrtwopct\% of the variation in test scores across
+districts. The remaining \runexpl\% is due to other factors, here the simulated noise.
+\item \textbf{Practical size.} $\Delta\widehat Y=\hat\beta_1\times(20-22)=\rdelta$ points (95\% CI
+\rdeltalo{} to \rdeltahi). This is about \rdeltasd{} standard deviations of test scores: a modest
+but not trivial improvement. Whether it is worth the cost depends on what hiring the extra teachers would cost.
+\item \textbf{Causality.} No. In real data, STR is correlated with family income, school funding,
+teacher quality and student background, which also affect scores. Omitting them biases $\hat\beta_1$, so
+the regression measures an association. (In this simulation STR is generated independently of the noise, so
+OLS does recover the true effect, but real observational data offer no such guarantee.) A causal claim
+needs controls or an experiment, such as random assignment of class sizes.
+\end{enumerate}
+
+\subsection*{Part F. Regression line}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\linewidth]{figures/F_regression_line.pdf}
+\caption{Observed data with the fitted OLS line (solid) and the true data-generating line (dashed).}
+\end{figure}
+Yes. The fitted line passes through the middle of the cloud and captures the downward trend, and it is
+very close to the true line $700-2.0\,\text{STR}$. The large vertical scatter around it is the low $R^2$.
+
+\subsection*{Part G. Residual analysis}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{figures/G1_resid_fitted.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{figures/G2_resid_hist.pdf}
+\caption{Residuals vs.\ fitted values (left) and histogram of residuals with a normal density (right).}
+\end{figure}
+
+\textbf{Plot 1.} The residuals are scattered randomly around zero, with no visible trend, curvature or
+funnel shape. Their spread is similar for low and high fitted values (SD \rlowhalf{} vs.\ \rhighhalf), and a
+Breusch--Pagan test does not reject constant variance ($p=\rbpp$). So there is no evidence of
+heteroskedasticity. A quadratic term in STR has $p=\rpquad$. Because the true model is linear, this is a
+chance result of the kind expected in about 1 test in 20, and it is too small to see in the plot.
+
+\textbf{Plot 2.} The distribution is unimodal and roughly symmetric (skewness \rskew, excess kurtosis
+\rkurt) and is close to the normal curve. There are no extreme outliers: the largest residual is
+\rmaxabsstd{} SERs from zero, and only \rnbeyondthree{} observation lies beyond 3 SERs.
+
+\subsection*{Final questions}
+\begin{enumerate}[leftmargin=1.4em]
+\item $R^2$ is unit-free and \emph{relative}: it gives the share of the variance of $Y$ explained by the model
+(here \rrtwopct\%), but not how large the errors are. RMSE/SER is \emph{absolute}, in test-score points:
+it gives the typical size of a prediction error (about 18 points), but not how much of the
+variation the model explains relative to the total.
+\item The estimated regression is $\widehat{\text{TestScore}}=\rbzero\rbone\,\text{STR}$: each extra
+student per teacher is associated with about 2.2 points lower scores, and the effect is highly
+significant and close to the true value of $-2$. The fit is weak: STR explains only \rrtwopct\% of the
+variation, and predictions miss by about 18 points. The residuals look well behaved (random,
+constant spread, roughly normal). The key limitation is that, in real data, omitted variables such as
+income and school resources mean this slope should not be read as the causal effect of class size.
+\end{enumerate}
+
+\end{document}
